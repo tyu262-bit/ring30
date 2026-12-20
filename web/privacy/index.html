@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ring30 — Privacy Policy</title>
+  <meta name="description" content="Ring30 Privacy Policy (English / 한국어) — Ring30 is a 100% on-device ringtone maker. No servers, no account, no ads, no tracking. We do not collect, transmit, sell or share any personal data.">
+  <meta name="theme-color" content="#0d9488">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <style>
+    :root {
+      --emerald: #10b981;
+      --teal: #14b8a6;
+      --accent: #0d9488;
+      --bg: #f4f8f7;
+      --card: #ffffff;
+      --text: #0f1a17;
+      --muted: #5a6b66;
+      --line: #dfe9e6;
+      --soft: #eef7f4;
+      --shadow: 0 10px 30px rgba(13, 60, 52, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --accent: #2dd4bf;
+        --bg: #0a1311;
+        --card: #111d1a;
+        --text: #e8f3f0;
+        --muted: #98ada7;
+        --line: #21332f;
+        --soft: #132521;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "PingFang SC", "Microsoft YaHei", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 28px 18px 56px; }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(20, 184, 166, 0.07));
+      box-shadow: var(--shadow);
+    }
+    .hero img {
+      width: 84px;
+      height: 84px;
+      border-radius: 20px;
+      flex: none;
+      box-shadow: 0 6px 18px rgba(13, 100, 88, 0.25);
+      background: #fff;
+    }
+    .hero .eyebrow {
+      margin: 0 0 2px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.45rem, 3.2vw, 1.9rem);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .hero .meta {
+      margin: 6px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 20px 0 16px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      width: fit-content;
+      max-width: 100%;
+    }
+    .tabs button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tabs button:hover { color: var(--text); background: var(--soft); }
+    .tabs button[aria-selected="true"] {
+      color: #fff;
+      background: linear-gradient(135deg, var(--emerald), var(--teal));
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.35);
+    }
+    .tabs button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 26px 24px 30px;
+      box-shadow: var(--shadow);
+    }
+    .panel[hidden] { display: none !important; }
+    .lead {
+      margin: 0 0 18px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      font-size: 1.02rem;
+    }
+    .panel h2 {
+      margin: 26px 0 8px;
+      font-size: 1.06rem;
+      line-height: 1.4;
+      color: var(--accent);
+      letter-spacing: -0.005em;
+    }
+    .panel h2:first-of-type { margin-top: 8px; }
+    .panel p { margin: 0 0 10px; }
+    .panel ul { margin: 0 0 10px; padding-left: 1.25em; }
+    .panel li { margin: 5px 0; }
+    .panel li::marker { color: var(--accent); }
+    .note {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      background: var(--soft);
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+    .note a { font-weight: 700; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .badges li {
+      margin: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--line);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .contact-box { font-weight: 600; }
+    .contact-box a { word-break: break-all; }
+    footer {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+    footer a:hover { color: var(--accent); }
+    @media (max-width: 560px) {
+      .wrap { padding: 16px 12px 40px; }
+      .hero { padding: 16px; gap: 14px; }
+      .hero img { width: 64px; height: 64px; border-radius: 16px; }
+      .panel { padding: 20px 16px 24px; border-radius: 18px; }
+      .tabs { border-radius: 18px; width: 100%; justify-content: center; }
+      .tabs button { padding: 7px 11px; font-size: 0.83rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <img src="../icon.png" alt="Ring30 app icon" width="84" height="84">
+      <div>
+        <p class="eyebrow">Ring30 · Privacy Policy</p>
+        <h1>Privacy Policy</h1>
+        <p class="meta">Effective date: December 20, 2026 · Contact: <a href="mailto:tyu262@naver.com">tyu262@naver.com</a></p>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Language / 언어 / 言語 / 语言 / 語言">
+      <button type="button" role="tab" id="tab-ko" aria-controls="panel-ko" data-lang="ko" aria-selected="false" tabindex="-1">한국어</button>
+      <button type="button" role="tab" id="tab-en" aria-controls="panel-en" data-lang="en" aria-selected="true" tabindex="0">English</button>
+      <button type="button" role="tab" id="tab-ja" aria-controls="panel-ja" data-lang="ja" aria-selected="false" tabindex="-1">日本語</button>
+      <button type="button" role="tab" id="tab-zh-hans" aria-controls="panel-zh-hans" data-lang="zh-hans" aria-selected="false" tabindex="-1">简体中文</button>
+      <button type="button" role="tab" id="tab-zh-hant" aria-controls="panel-zh-hant" data-lang="zh-hant" aria-selected="false" tabindex="-1">繁體中文</button>
+    </nav>
+
+    <!-- English (full) -->
+    <section class="panel" id="panel-en" data-panel="en" role="tabpanel" aria-labelledby="tab-en" lang="en">
+      <p class="lead"><strong>Ring30 is a 100% on-device ringtone maker.</strong> We do not operate any server, and we do not collect, transmit, sell or share any personal data. This policy explains what the app does with the files and permissions you give it — and what it never does.</p>
+
+      <h2>What stays on your device</h2>
+      <ul>
+        <li>Files you select (audio, video) are read and processed only on your device to create ringtones.</li>
+        <li>Your created ringtones, library list and settings are stored only on your device.</li>
+        <li>The app has no account system, no ads, no analytics and no third-party tracking SDKs, and it does not request the internet permission on Android.</li>
+      </ul>
+
+      <h2>Permissions and why they are needed</h2>
+      <ul>
+        <li>Android "Modify system settings" (WRITE_SETTINGS): used only when you tap "Set as Ringtone" or "Set as Notification" to change the system default sound.</li>
+        <li>Android media/storage access: used only to read the file you picked and to save your finished tone to the Ringtones or Notifications folder.</li>
+        <li>iOS Photos: used only when you choose a video to extract its audio.</li>
+      </ul>
+
+      <h2>What we do not do</h2>
+      <ul>
+        <li>We do not collect or store personal information such as your name, email address, phone number, contacts, location or device identifiers.</li>
+        <li>We do not send your audio, video or ringtones anywhere. All audio processing happens entirely on your device.</li>
+        <li>We do not use advertising, analytics or crash-tracking services, and we do not include third-party tracking SDKs.</li>
+        <li>We do not sell, rent or share data with third parties.</li>
+        <li>The app has no login or sign-up. There is no user account to delete.</li>
+      </ul>
+
+      <h2>Data deletion</h2>
+      <p>Deleting a ringtone in the Library removes the file and its entry from your device. Uninstalling the app removes everything the app stored (ringtones, library list, settings). Because we never receive your data, there is nothing for us to delete on a server.</p>
+
+      <h2>Children's privacy</h2>
+      <p>Ring30 does not collect personal data from anyone, including children under 13.</p>
+
+      <h2>Changes to this policy</h2>
+      <p>If we change how the app handles data, we will update this page and revise the effective date above. Because the app does not collect data, we do not expect material changes to this policy.</p>
+
+      <h2>Contact</h2>
+      <p class="contact-box">Questions about this policy or the app: <a href="mailto:tyu262@naver.com">tyu262@naver.com</a></p>
+
+      <ul class="badges" aria-label="Highlights">
+        <li>100% on-device</li>
+        <li>No servers</li>
+        <li>No account</li>
+        <li>No ads</li>
+        <li>No tracking</li>
+        <li>Zero data collected</li>
+      </ul>
+    </section>
+
+    <!-- 한국어 (전문) -->
+    <section class="panel" id="panel-ko" data-panel="ko" role="tabpanel" aria-labelledby="tab-ko" lang="ko" hidden>
+      <p class="lead"><strong>Ring30는 모든 기능을 기기 안에서 처리하는 벨소리 제작 앱입니다.</strong> 운영하는 서버가 없으며, 어떤 개인정보도 수집·전송·판매·공유하지 않습니다. 이 방침은 앱이 사용자가 선택한 파일과 권한을 어떻게 다루고, 무엇을 하지 않는지 설명합니다.</p>
+
+      <h2>기기에만 저장되는 것</h2>
+      <ul>
+        <li>사용자가 선택한 음악·영상 파일은 기기 안에서만 읽고 처리하여 벨소리를 만듭니다.</li>
+        <li>만든 벨소리, 보관함 목록, 설정 값도 기기에만 저장됩니다.</li>
+        <li>계정·광고·분석 도구·추적 SDK가 없으며, 안드로이드에서는 인터넷 권한 자체를 요청하지 않습니다.</li>
+      </ul>
+
+      <h2>권한 사용 목적</h2>
+      <ul>
+        <li>안드로이드 '시스템 설정 변경'(WRITE_SETTINGS): '벨소리로 설정'·'알림음으로 설정'을 누를 때 기본 소리를 바꾸기 위해서만 사용합니다.</li>
+        <li>안드로이드 미디어/저장소 접근: 사용자가 고른 파일을 읽고, 완성한 소리를 Ringtones·Notifications 폴더에 저장할 때만 사용합니다.</li>
+        <li>iOS 사진: 영상을 골라 소리를 추출할 때만 사용합니다.</li>
+      </ul>
+
+      <h2>수집하지 않는 것</h2>
+      <ul>
+        <li>이름, 이메일 주소, 전화번호, 연락처, 위치, 기기 식별자 등의 개인정보를 수집하거나 저장하지 않습니다.</li>
+        <li>오디오·영상·벨소리를 외부로 전송하지 않습니다. 모든 오디오 처리는 전적으로 기기 안에서 이루어집니다.</li>
+        <li>광고·분석·오류 수집 서비스를 사용하지 않으며, 제3자 추적 SDK를 포함하지 않습니다.</li>
+        <li>어떠한 데이터도 제3자에게 판매·대여·공유하지 않습니다.</li>
+        <li>로그인·회원가입이 없습니다. 삭제할 사용자 계정 자체가 없습니다.</li>
+      </ul>
+
+      <h2>데이터 삭제</h2>
+      <p>보관함에서 벨소리를 삭제하면 기기의 파일과 목록에서 함께 지워집니다. 앱을 삭제(제거)하면 앱이 저장한 모든 데이터(벨소리, 보관함 목록, 설정)가 사라집니다. 당사는 데이터를 전달받지 않으므로 서버에서 삭제할 데이터도 없습니다.</p>
+
+      <h2>아동의 개인정보</h2>
+      <p>Ring30는 만 13세 미만 아동을 포함한 누구의 개인정보도 수집하지 않습니다.</p>
+
+      <h2>방침 변경</h2>
+      <p>앱의 데이터 처리 방식이 바뀌면 이 페이지를 갱신하고 위 시행일을 수정합니다. 앱이 데이터를 수집하지 않는 만큼, 중요한 변경은 없을 것으로 봅니다.</p>
+
+      <h2>문의</h2>
+      <p class="contact-box">이 방침이나 앱에 관한 문의: <a href="mailto:tyu262@naver.com">tyu262@naver.com</a></p>
+
+      <ul class="badges" aria-label="요약">
+        <li>100% 기기 내 처리</li>
+        <li>서버 없음</li>
+        <li>계정 없음</li>
+        <li>광고 없음</li>
+        <li>추적 없음</li>
+        <li>수집 데이터 없음</li>
+      </ul>
+    </section>
+
+    <!-- 日本語 (要約) -->
+    <section class="panel" id="panel-ja" data-panel="ja" role="tabpanel" aria-labelledby="tab-ja" lang="ja" hidden>
+      <p class="lead"><strong>Ring30 は、すべての処理を端末内で行う iOS・Android 向けの着信音メーカーです。</strong>当社はサーバーを運営しておらず、個人データの収集・送信・販売・共有を一切行いません。</p>
+
+      <h2>端末内にのみ保存されるもの</h2>
+      <ul>
+        <li>選択した音楽・動画ファイルは、着信音を作るために端末内でのみ読み込み・処理されます。</li>
+        <li>作成した着信音、ライブラリの一覧、設定も端末内にのみ保存されます。</li>
+      </ul>
+
+      <h2>権限の使用目的</h2>
+      <ul>
+        <li>Android の「システム設定の変更」(WRITE_SETTINGS):「着信音に設定」「通知音に設定」を押したときに、端末の既定の音を変更するためだけに使用します。</li>
+        <li>Android のメディア/ストレージへのアクセス: 選択したファイルの読み込みと、完成した音を Ringtones・Notifications フォルダーへ保存するときだけに使用します。</li>
+        <li>iOS の写真: 動画を選んで音声を取り出すときだけに使用します。</li>
+      </ul>
+
+      <h2>行わないこと</h2>
+      <ul>
+        <li>アカウント、広告、分析ツール、第三者による追跡 SDK はありません。Android アプリはインターネット権限を要求しません。</li>
+        <li>氏名・メールアドレス・電話番号・連絡先・位置情報・端末識別子などの個人データを収集・送信・販売・共有しません。</li>
+        <li>音声・動画・着信音を外部へ送信しません。すべての音声処理は端末内で完結します。</li>
+      </ul>
+
+      <h2>データの削除</h2>
+      <p>ライブラリで着信音を削除すると、端末内のファイルと一覧の項目が削除されます。アプリをアンインストールすると、保存されたすべてのデータ（着信音、ライブラリ一覧、設定）が削除されます。</p>
+
+      <p class="contact-box">お問い合わせ: <a href="mailto:tyu262@naver.com">tyu262@naver.com</a> ／ 施行日: 2026年12月20日</p>
+
+      <p class="note">これは日本語の要約です。正式な全文は <a href="#en" data-goto="en">English</a> または <a href="#ko" data-goto="ko">한국어</a> のタブをご覧ください。</p>
+    </section>
+
+    <!-- 简体中文 (摘要) -->
+    <section class="panel" id="panel-zh-hans" data-panel="zh-hans" role="tabpanel" aria-labelledby="tab-zh-hans" lang="zh-Hans" hidden>
+      <p class="lead"><strong>Ring30 是一款所有处理都在设备本地完成的 iOS / Android 铃声制作应用。</strong>我们不运营任何服务器，也不收集、传输、出售或分享任何个人数据。</p>
+
+      <h2>仅保存在设备上的内容</h2>
+      <ul>
+        <li>您选择的音乐、视频文件只在设备上读取和处理，用于制作铃声。</li>
+        <li>制作的铃声、铃声库列表和设置也只保存在设备上。</li>
+      </ul>
+
+      <h2>权限用途</h2>
+      <ul>
+        <li>Android“修改系统设置”(WRITE_SETTINGS)：仅在您点击“设为铃声 / 设为通知音”时，用于更改系统默认声音。</li>
+        <li>Android 媒体/存储权限：仅用于读取您选择的文件，以及将完成的音效保存到 Ringtones / Notifications 文件夹。</li>
+        <li>iOS 照片权限：仅在您选择视频提取音频时使用。</li>
+      </ul>
+
+      <h2>我们不会做的事</h2>
+      <ul>
+        <li>没有账号、广告、分析工具或第三方跟踪 SDK；Android 应用不申请网络权限。</li>
+        <li>不收集、传输、出售或分享姓名、邮箱、电话号码、联系人、位置、设备标识符等任何个人数据。</li>
+        <li>不会将您的音频、视频或铃声发送到任何地方，所有音频处理完全在您的设备上完成。</li>
+      </ul>
+
+      <h2>删除数据</h2>
+      <p>在铃声库中删除铃声会同时删除设备上的文件和记录。卸载应用会删除应用保存的所有数据（铃声、铃声库列表、设置）。</p>
+
+      <p class="contact-box">联系方式: <a href="mailto:tyu262@naver.com">tyu262@naver.com</a> ／ 生效日期: 2026年12月20日</p>
+
+      <p class="note">以上为简体中文摘要。完整政策请查看 <a href="#en" data-goto="en">English</a> 或 <a href="#ko" data-goto="ko">한국어</a> 标签页。</p>
+    </section>
+
+    <!-- 繁體中文 (摘要) -->
+    <section class="panel" id="panel-zh-hant" data-panel="zh-hant" role="tabpanel" aria-labelledby="tab-zh-hant" lang="zh-Hant" hidden>
+      <p class="lead"><strong>Ring30 是一款所有處理都在裝置本機完成的 iOS / Android 鈴聲製作應用程式。</strong>我們不營運任何伺服器，也不收集、傳輸、出售或分享任何個人資料。</p>
+
+      <h2>僅儲存在裝置上的內容</h2>
+      <ul>
+        <li>您選擇的音樂、影片檔案只在裝置上讀取和處理，用於製作鈴聲。</li>
+        <li>製作的鈴聲、鈴聲庫清單和設定也只儲存在裝置上。</li>
+      </ul>
+
+      <h2>權限用途</h2>
+      <ul>
+        <li>Android「修改系統設定」(WRITE_SETTINGS)：僅在您點選「設為鈴聲 / 設為通知音」時，用於變更系統預設聲音。</li>
+        <li>Android 媒體/儲存空間權限：僅用於讀取您選擇的檔案，以及將完成的音效儲存到 Ringtones / Notifications 資料夾。</li>
+        <li>iOS 照片權限：僅在您選擇影片擷取音訊時使用。</li>
+      </ul>
+
+      <h2>我們不會做的事</h2>
+      <ul>
+        <li>沒有帳號、廣告、分析工具或第三方追蹤 SDK；Android 應用程式不要求網路權限。</li>
+        <li>不收集、傳輸、出售或分享姓名、電子郵件、電話號碼、聯絡人、位置、裝置識別碼等任何個人資料。</li>
+        <li>不會將您的音訊、影片或鈴聲傳送到任何地方，所有音訊處理完全在您的裝置上完成。</li>
+      </ul>
+
+      <h2>刪除資料</h2>
+      <p>在鈴聲庫中刪除鈴聲會同時刪除裝置上的檔案和項目。解除安裝應用程式會刪除應用程式儲存的所有資料（鈴聲、鈴聲庫清單、設定）。</p>
+
+      <p class="contact-box">聯絡方式: <a href="mailto:tyu262@naver.com">tyu262@naver.com</a> ／ 生效日期: 2026年12月20日</p>
+
+      <p class="note">以上為繁體中文摘要。完整政策請查看 <a href="#en" data-goto="en">English</a> 或 <a href="#ko" data-goto="ko">한국어</a> 分頁。</p>
+    </section>
+
+    <footer>
+      <span>Ring30 (<code>com.tyu262.ring30</code>) · © 2026 Ring30</span>
+      <span><a href="../">Ring30 Home</a> · <a href="https://github.com/tyu262-bit/ring30">GitHub</a> · <a href="mailto:tyu262@naver.com">tyu262@naver.com</a></span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var titles = {
+        en: 'Ring30 — Privacy Policy',
+        ko: 'Ring30 — 개인정보 처리방침',
+        ja: 'Ring30 — プライバシーポリシー',
+        'zh-hans': 'Ring30 — 隐私政策',
+        'zh-hant': 'Ring30 — 隱私權政策'
+      };
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+
+      function show(lang, updateHash) {
+        if (!titles[lang]) lang = 'en';
+        tabs.forEach(function (t) {
+          var on = t.getAttribute('data-lang') === lang;
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.setAttribute('tabindex', on ? '0' : '-1');
+        });
+        panels.forEach(function (p) {
+          p.hidden = p.getAttribute('data-panel') !== lang;
+        });
+        document.documentElement.lang = lang;
+        document.title = titles[lang];
+        if (updateHash && window.history && history.replaceState) {
+          history.replaceState(null, '', '#' + lang);
+        }
+      }
+
+      tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { show(t.getAttribute('data-lang'), true); });
+        t.addEventListener('keydown', function (e) {
+          var next = null;
+          if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+          else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+          else if (e.key === 'Home') next = tabs[0];
+          else if (e.key === 'End') next = tabs[tabs.length - 1];
+          if (next) {
+            e.preventDefault();
+            show(next.getAttribute('data-lang'), true);
+            next.focus();
+          }
+        });
+      });
+
+      Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          show(a.getAttribute('data-goto'), true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      var initial = (location.hash || '').replace('#', '').toLowerCase();
+      if (!titles[initial]) {
+        var nav = (navigator.language || 'en').toLowerCase();
+        if (nav.indexOf('ko') === 0) initial = 'ko';
+        else if (nav.indexOf('ja') === 0) initial = 'ja';
+        else if (nav.indexOf('zh') === 0) initial = /(hant|tw|hk|mo)/.test(nav) ? 'zh-hant' : 'zh-hans';
+        else initial = 'en';
+      }
+      show(initial, false);
+    })();
+  </script>
+</body>
+</html>

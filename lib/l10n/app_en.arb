@@ -1,0 +1,232 @@
+{
+  "@@locale": "en",
+  "actionCancel": "Cancel",
+  "actionClose": "Close",
+  "actionDelete": "Delete",
+  "actionDiscard": "Discard",
+  "actionDone": "Done",
+  "actionRetry": "Try again",
+  "actionSave": "Save",
+  "androidNeedPermissionBody": "Android asks for permission to change system settings. On the next screen, turn on “Allow permission from this source”, then come back and tap again.",
+  "androidNeedPermissionTitle": "One more permission needed",
+  "androidNotificationSet": "Notification sound set!",
+  "androidOpenSettings": "Open settings",
+  "androidRingtoneSet": "Ringtone set!",
+  "androidSavedToFolder": "Also saved to your phone’s {folder} folder.",
+  "@androidSavedToFolder": {
+    "description": "androidSavedToFolder",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "androidSetFailed": "Couldn’t set it automatically. You can pick {name} in Settings → Sound & vibration.",
+  "@androidSetFailed": {
+    "description": "androidSetFailed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "androidSetNotification": "Set as Notification",
+  "androidSetRingtone": "Set as Ringtone",
+  "androidSettingInProgress": "Applying…",
+  "appName": "Ring30",
+  "appTagline": "Turn any song or video into your ringtone in 30 seconds.",
+  "autoHighlight": "Auto Highlight",
+  "autoHighlightApprox": "Waveform not available — picked a section near the middle.",
+  "autoHighlightDone": "Jumped to the highlight at {time}",
+  "@autoHighlightDone": {
+    "description": "autoHighlightDone",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoHighlighting": "Finding the best part…",
+  "createAnother": "Create another",
+  "createNotification": "Create Notification",
+  "createRingtone": "Create Ringtone",
+  "creatingBody": "Everything stays on your phone.",
+  "creatingTitle": "Rendering your tone…",
+  "defaultRingtoneName": "My ringtone",
+  "editorAnalyzeFailed": "Could not read the audio in this file.",
+  "editorAnalyzing": "Reading the audio…",
+  "editorExitBody": "Your selection and settings will be lost.",
+  "editorExitTitle": "Discard this edit?",
+  "editorTitle": "Trim & Edit",
+  "exportDurationLabel": "Duration",
+  "exportFailed": "Could not create the ringtone. Please try again.",
+  "exportFormatLabel": "Format",
+  "exportIosIntro": "Apple only allows ringtones to be set through GarageBand. It takes about a minute:",
+  "exportIosSectionTitle": "Set it on iPhone with GarageBand",
+  "exportPausePreview": "Pause preview",
+  "exportPlayPreview": "Play preview",
+  "exportPlaybackFailed": "Could not play this file.",
+  "exportReadyHeadline": "Your ringtone is ready!",
+  "exportSavedNote": "Saved to your Ring30 library",
+  "exportSizeLabel": "Size",
+  "exportTitle": "Export & Apply",
+  "fadeIn": "Fade in",
+  "fadeOut": "Fade out",
+  "folderNotifications": "Notifications",
+  "folderRingtones": "Ringtones",
+  "homeEmptyBody": "Import a song or a video clip to make your first ringtone.",
+  "homeEmptyTitle": "No ringtones yet",
+  "homeHeadline": "Your favorite sound, in 30 seconds",
+  "homeRecentTitle": "Recently created",
+  "homeSeeAll": "See all",
+  "homeSubhead": "Cut a ringtone or notification sound from your own music and videos. Everything happens on your phone.",
+  "importFailed": "Could not open that file. Please try another one.",
+  "importMusicSubtitle": "MP3 · M4A · WAV · AAC · FLAC · OGG",
+  "importMusicTitle": "Import Music",
+  "importVideoSubtitle": "MP4 · MOV · MKV — audio is pulled out on device",
+  "importVideoTitle": "Extract from Video",
+  "iosOpenGarageBand": "Open in GarageBand",
+  "iosShareHint": "GarageBand not installed? Share the file to Files, then import it in GarageBand later.",
+  "iosStep1Body": "Tap “Open in GarageBand” below and choose GarageBand from the share sheet. Ring30 hands over a ready .m4r file.",
+  "iosStep1Title": "Open in GarageBand",
+  "iosStep2Body": "Long-press the track that appears, tap Share, then choose Ringtone.",
+  "iosStep2Title": "Share as Ringtone",
+  "iosStep3Body": "Go to Settings → Sounds & Haptics → Ringtone and select your new tone.",
+  "iosStep3Title": "Choose it in Settings",
+  "languageEnglish": "English",
+  "languageJapanese": "日本語",
+  "languageKorean": "한국어",
+  "languageSimplifiedChinese": "简体中文",
+  "languageSystem": "System default",
+  "languageTraditionalChinese": "繁體中文",
+  "libraryCountLabel": "{count} saved",
+  "@libraryCountLabel": {
+    "description": "libraryCountLabel",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteBody": "“{name}” will be removed from your phone.",
+  "@libraryDeleteBody": {
+    "description": "libraryDeleteBody",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteTitle": "Delete this ringtone?",
+  "libraryDeleted": "Deleted",
+  "libraryEmptyAction": "Create a ringtone",
+  "libraryEmptyBody": "Ringtones you create will be saved here.",
+  "libraryEmptyTitle": "Nothing here yet",
+  "libraryExportApply": "Export & Apply",
+  "libraryFileMissing": "File not found on this device",
+  "libraryItemMeta": "{duration} · {size}",
+  "@libraryItemMeta": {
+    "description": "libraryItemMeta",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryRename": "Rename",
+  "libraryRenameHint": "Ringtone name",
+  "libraryRenameTitle": "Rename ringtone",
+  "libraryRenamed": "Renamed",
+  "libraryTitle": "Library",
+  "maxDurationNotice": "Ring30 ringtones can be up to 30 seconds.",
+  "maxDurationNoticeNotification": "Notification sounds can be up to 5 seconds.",
+  "modeNotification": "Notification",
+  "modeNotificationHint": "Up to 5 seconds",
+  "modeRingtone": "Ringtone",
+  "modeRingtoneHint": "Up to 30 seconds",
+  "navHome": "Home",
+  "navLibrary": "Library",
+  "navSettings": "Settings",
+  "outputNameHint": "My ringtone",
+  "outputNameLabel": "Ringtone name",
+  "percentValue": "{value}%",
+  "@percentValue": {
+    "description": "percentValue",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerMusicDialogTitle": "Choose an audio file",
+  "pickerVideoDialogTitle": "Choose a video file",
+  "previewPlay": "Preview",
+  "previewStop": "Stop",
+  "privacyBadge": "100% on-device · No server",
+  "saveToLibrary": "Save to Library",
+  "savedToLibrary": "Saved to Library",
+  "secondsValue": "{value}s",
+  "@secondsValue": {
+    "description": "secondsValue",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedDuration": "{duration} selected",
+  "@selectedDuration": {
+    "description": "selectedDuration",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "selectionLabel": "Selection",
+  "selectionRange": "{start} – {end}",
+  "@selectionRange": {
+    "description": "selectionRange",
+    "placeholders": {
+      "end": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAboutSection": "About",
+  "settingsDefaultFade": "Default fade in / out",
+  "settingsDefaultMode": "Default cut length",
+  "settingsDefaultsSection": "New ringtone defaults",
+  "settingsLanguageSection": "Language",
+  "settingsPrivacyPoint1": "No server or upload — audio is processed locally.",
+  "settingsPrivacyPoint2": "No account or sign-in required.",
+  "settingsPrivacyPoint3": "No ads, no tracking, no data collection.",
+  "settingsPrivacySection": "Privacy",
+  "settingsPrivacyStatement": "100% processed on your device. No files leave your phone. No accounts, no ads, no analytics.",
+  "settingsSupport": "Support",
+  "settingsSupportEmailLabel": "Email",
+  "settingsTitle": "Settings",
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {
+    "description": "settingsVersion",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFile": "Share",
+  "trimEndHandle": "Trim end",
+  "trimStartHandle": "Trim start",
+  "trimTooShort": "Select at least 1 second.",
+  "volumeBoost": "Volume boost",
+  "waveformFallback": "Waveform preview isn’t available for this file, but trimming still works.",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out"
+}

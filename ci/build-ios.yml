@@ -1,0 +1,76 @@
+# Copy this file to `.github/workflows/build-ios.yml` in the repository.
+# (The Pickle GitHub App has no `workflows` permission, so CI files are kept in
+# `ci/` until the repository is created and a user with repo admin adds them.)
+#
+# Produces an UNSIGNED IPA (AltStore / Sideloadly / ad-hoc testing). A signed
+# App Store build needs an Apple Developer certificate & provisioning profile
+# configured in Xcode or via App Store Connect API keys on a Mac.
+#
+# Flutter 3.50+ uses Swift Package Manager by default, so no `pod install`
+# step is required — `flutter build ios` generates and builds the plugin
+# package automatically.
+name: Build iOS (unsigned IPA)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'ios/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'l10n.yaml'
+      - 'ci/build-ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Static analysis
+        run: flutter analyze
+
+      - name: Unit & widget tests
+        run: flutter test
+
+      - name: Build iOS app (no code signing)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA (Payload/Runner.app)
+        working-directory: build/ios/iphoneos
+        run: |
+          test -d Runner.app
+          rm -rf Payload Ring30-unsigned.ipa
+          mkdir -p Payload
+          cp -R Runner.app Payload/
+          zip -qry Ring30-unsigned.ipa Payload
+          ls -lh Ring30-unsigned.ipa
+          unzip -l Ring30-unsigned.ipa | sed -n '1,20p'
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ring30-ios-unsigned-ipa
+          if-no-files-found: error
+          path: build/ios/iphoneos/Ring30-unsigned.ipa
