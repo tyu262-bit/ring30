@@ -6,9 +6,10 @@
 #   • build/app/outputs/flutter-apk/app-release.apk      (sideload / direct install)
 #   • build/app/outputs/bundle/release/app-release.aab   (Google Play upload)
 #
-# The template signs release builds with the debug keystore so they install
-# directly. For a Play Store upload, configure a real upload keystore first
-# (see README.md → "Android 서명 키 설정").
+# Release builds are signed with the Play Store upload keystore when the four
+# ANDROID_* secrets below are configured and the keystore file exists at
+# ANDROID_KEYSTORE_PATH; otherwise they fall back to the debug keystore so the
+# build still succeeds without secrets (see README.md → "Android 서명 키 설정").
 name: Build Android (AAB + APK)
 
 on:
@@ -85,9 +86,19 @@ jobs:
         run: flutter gen-l10n
 
       - name: Build release APK
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ secrets.ANDROID_KEYSTORE_PATH }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: flutter build apk --release
 
       - name: Build release App Bundle (Play Store)
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ secrets.ANDROID_KEYSTORE_PATH }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: flutter build appbundle --release
 
       - name: Upload APK & AAB artifacts

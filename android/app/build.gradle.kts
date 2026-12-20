@@ -1,8 +1,25 @@
+import java.io.File
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Play Store upload signing: enabled only when all four values are provided through the
+// environment (e.g. GitHub Actions secrets) and the keystore file actually exists.
+// Otherwise release builds keep using the debug keystore so local/CI test builds work
+// without any secrets.
+val releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH").orEmpty().trim()
+val releaseStorePassword = System.getenv("ANDROID_STORE_PASSWORD").orEmpty().trim()
+val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS").orEmpty().trim()
+val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD").orEmpty().trim()
+val releaseKeystoreFile: File? = releaseKeystorePath.takeIf { it.isNotEmpty() }?.let { file(it) }
+val hasReleaseSigning = releaseKeystoreFile != null &&
+    releaseKeystoreFile.exists() &&
+    releaseStorePassword.isNotEmpty() &&
+    releaseKeyAlias.isNotEmpty() &&
+    releaseKeyPassword.isNotEmpty()
 
 android {
     namespace = "com.tyu262.ring30"
@@ -29,11 +46,23 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Real Play Store upload keystore when configured via env vars and the
+            // keystore exists; otherwise the debug keystore so `flutter run --release`
+            // and CI test builds keep working without secrets.
+            signingConfig = signingConfigs.getByName(if (hasReleaseSigning) "release" else "debug")
         }
     }
 }
