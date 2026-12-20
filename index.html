@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ring30 — 30-second Ringtone Maker</title>
+  <meta name="description" content="Ring30 is a 100% on-device ringtone maker for iOS and Android. Make 30-second ringtones and 5-second notification sounds from your music or videos. No servers, no account, no ads, no tracking.">
+  <meta name="theme-color" content="#0d9488">
+  <link rel="icon" type="image/png" href="icon.png">
+  <style>
+    :root {
+      --emerald: #10b981;
+      --teal: #14b8a6;
+      --accent: #0d9488;
+      --bg: #f4f8f7;
+      --card: #ffffff;
+      --text: #0f1a17;
+      --muted: #5a6b66;
+      --line: #dfe9e6;
+      --soft: #eef7f4;
+      --shadow: 0 18px 50px rgba(13, 60, 52, 0.12);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --accent: #2dd4bf;
+        --bg: #0a1311;
+        --card: #111d1a;
+        --text: #e8f3f0;
+        --muted: #98ada7;
+        --line: #21332f;
+        --soft: #132521;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+      background:
+        radial-gradient(900px 500px at 50% -10%, rgba(16, 185, 129, 0.18), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      width: 100%;
+      max-width: 520px;
+      text-align: center;
+    }
+    .icon {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      background: #fff;
+      box-shadow: 0 14px 36px rgba(13, 100, 88, 0.28);
+    }
+    h1 {
+      margin: 22px 0 4px;
+      font-size: clamp(2rem, 8vw, 2.6rem);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .tagline {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .tagline-ko {
+      margin: 2px 0 0;
+      font-size: 0.98rem;
+      color: var(--muted);
+    }
+    .lead {
+      margin: 18px auto 0;
+      max-width: 440px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 22px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .badges li {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .actions {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 340px;
+      padding: 14px 22px;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: #fff;
+      background: linear-gradient(135deg, var(--emerald), var(--teal));
+      box-shadow: 0 10px 24px rgba(13, 148, 136, 0.32);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(13, 148, 136, 0.4); text-decoration: none; }
+    .btn.secondary {
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: none;
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+    .btn.secondary:hover { border-color: var(--accent); box-shadow: none; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    footer {
+      margin-top: 30px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="icon" src="icon.png" alt="Ring30 app icon" width="112" height="112">
+    <h1>Ring30</h1>
+    <p class="tagline">30-second Ringtone Maker · 100% on-device</p>
+    <p class="tagline-ko">30초 벨소리·알림음 메이커 · 100% 기기 내 처리</p>
+
+    <p class="lead">
+      Make 30-second ringtones and 5-second notification sounds from your music or videos.
+      No servers, no account, no ads, no tracking.
+    </p>
+
+    <ul class="badges" aria-label="Highlights">
+      <li>No servers</li>
+      <li>No account</li>
+      <li>No ads</li>
+      <li>No tracking</li>
+      <li>Zero data collected</li>
+    </ul>
+
+    <div class="actions">
+      <a class="btn" href="privacy/">Privacy Policy · 개인정보 처리방침 →</a>
+      <a class="btn secondary" href="https://github.com/tyu262-bit/ring30">View source on GitHub</a>
+    </div>
+
+    <footer>
+      iOS &amp; Android · <code>com.tyu262.ring30</code> · Contact <a href="mailto:tyu262@naver.com">tyu262@naver.com</a>
+    </footer>
+  </main>
+</body>
+</html>
