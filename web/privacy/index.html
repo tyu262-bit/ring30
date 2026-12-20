@@ -194,9 +194,9 @@
     <header class="hero">
       <img src="../icon.png" alt="Ring30 app icon" width="84" height="84">
       <div>
-        <p class="eyebrow">Ring30 · Privacy Policy</p>
-        <h1>Privacy Policy</h1>
-        <p class="meta">Effective date: December 20, 2026 · Contact: <a href="mailto:tyu262@naver.com">tyu262@naver.com</a></p>
+        <p class="eyebrow" id="doc-eyebrow">Ring30 · Privacy Policy</p>
+        <h1 id="doc-title">Privacy Policy</h1>
+        <p class="meta" id="doc-meta">Effective date: December 20, 2026 · Contact: <a href="mailto:tyu262@naver.com">tyu262@naver.com</a></p>
       </div>
     </header>
 
@@ -410,18 +410,48 @@
 
   <script>
     (function () {
-      var titles = {
-        en: 'Ring30 — Privacy Policy',
-        ko: 'Ring30 — 개인정보 처리방침',
-        ja: 'Ring30 — プライバシーポリシー',
-        'zh-hans': 'Ring30 — 隐私政策',
-        'zh-hant': 'Ring30 — 隱私權政策'
+      var copy = {
+        en: {
+          title: 'Ring30 — Privacy Policy',
+          eyebrow: 'Ring30 · Privacy Policy',
+          h1: 'Privacy Policy',
+          meta: 'Effective date: December 20, 2026 · Contact: <a href="mailto:tyu262@naver.com">tyu262@naver.com</a>'
+        },
+        ko: {
+          title: 'Ring30 — 개인정보 처리방침',
+          eyebrow: 'Ring30 · 개인정보 처리방침',
+          h1: '개인정보 처리방침',
+          meta: '시행일: 2026년 12월 20일 · 문의: <a href="mailto:tyu262@naver.com">tyu262@naver.com</a>'
+        },
+        ja: {
+          title: 'Ring30 — プライバシーポリシー',
+          eyebrow: 'Ring30 · プライバシーポリシー',
+          h1: 'プライバシーポリシー',
+          meta: '施行日: 2026年12月20日 · お問い合わせ: <a href="mailto:tyu262@naver.com">tyu262@naver.com</a>'
+        },
+        'zh-hans': {
+          title: 'Ring30 — 隐私政策',
+          eyebrow: 'Ring30 · 隐私政策',
+          h1: '隐私政策',
+          meta: '生效日期：2026年12月20日 · 联系方式：<a href="mailto:tyu262@naver.com">tyu262@naver.com</a>'
+        },
+        'zh-hant': {
+          title: 'Ring30 — 隱私權政策',
+          eyebrow: 'Ring30 · 隱私權政策',
+          h1: '隱私權政策',
+          meta: '生效日期：2026年12月20日 · 聯絡方式：<a href="mailto:tyu262@naver.com">tyu262@naver.com</a>'
+        }
       };
+      var titles = {};
+      Object.keys(copy).forEach(function (k) { titles[k] = copy[k].title; });
       var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
       var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+      var elEyebrow = document.getElementById('doc-eyebrow');
+      var elTitle = document.getElementById('doc-title');
+      var elMeta = document.getElementById('doc-meta');
 
       function show(lang, updateHash) {
-        if (!titles[lang]) lang = 'en';
+        if (!copy[lang]) lang = 'en';
         tabs.forEach(function (t) {
           var on = t.getAttribute('data-lang') === lang;
           t.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -431,7 +461,10 @@
           p.hidden = p.getAttribute('data-panel') !== lang;
         });
         document.documentElement.lang = lang;
-        document.title = titles[lang];
+        document.title = copy[lang].title;
+        if (elEyebrow) elEyebrow.textContent = copy[lang].eyebrow;
+        if (elTitle) elTitle.textContent = copy[lang].h1;
+        if (elMeta) elMeta.innerHTML = copy[lang].meta;
         if (updateHash && window.history && history.replaceState) {
           history.replaceState(null, '', '#' + lang);
         }
