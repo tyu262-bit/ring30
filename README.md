@@ -67,7 +67,7 @@ ring30/
 ├── store/listings.md   # App Store · Google Play 등록 문구 5개 언어 + 가격표 + 개인정보 선언
 ├── ci/                 # GitHub Actions 워크플로 (→ .github/workflows/ 로 복사)
 └── tools/
-    ├── generate_icon.py     # 아이콘·적응형 아이콘·iOS AppIcon/LaunchImage 일괄 생성
+    ├── generate_icon.py     # 마스터 아이콘에서 적응형 레이어·Android/iOS/web 아이콘 일괄 생성
     └── verify_project.py    # 정적 검증 스크립트 (Python 3 표준 라이브러리)
 ```
 
@@ -155,10 +155,10 @@ Flutter (Dart)                                Native (기기 내)
 
 ## 6. 앱 아이콘
 
-- 마스터: `assets/icon/ring30_icon.png` (1024×1024, 에메랄드→틸 그라데이션 + 방사형 사운드웨이브 링 + "30")
-- 적응형: `ring30_icon_foreground.png`(투명, 안전영역 61% 이내) · `ring30_icon_background.png` · `ring30_icon_monochrome.png`(Android 13+ 테마 아이콘)
-- **이미 생성 완료**: Android `mipmap-*`(레거시 + 적응형 5밀도)와 `mipmap-anydpi-v26/-v33/ic_launcher.xml`, iOS `AppIcon.appiconset` 전체 사이즈·`LaunchImage`까지 채워져 있습니다.
-- 아이콘을 바꾸려면: `python3 tools/generate_icon.py` (마스터 교체 시) 또는 `dart run flutter_launcher_icons` (`pubspec.yaml`의 `flutter_launcher_icons:` 설정 사용).
+- 마스터: `assets/icon/ring30_icon.png` (1024×1024, A안 — 에메랄드→틸 그라데이션 배경 + 골드 어쿠스틱 기타·화이트 벨·발광 음표)
+- 적응형: `ring30_icon_foreground.png`(투명, 주제를 잘라 66/108 안전영역 안에 자동 배치) · `ring30_icon_background.png`(마스터 배경에서 재구성한 그라데이션) · `ring30_icon_monochrome.png`(Android 13+ 테마 아이콘, 실루엣)
+- **이미 생성 완료**: Android `mipmap-*`(레거시 + 적응형 5밀도)와 `mipmap-anydpi-v26/-v33/ic_launcher.xml`, iOS `AppIcon.appiconset` 전체 사이즈·`LaunchImage`, `web/icon.png`까지 채워져 있습니다.
+- 아이콘을 바꾸려면: `assets/icon/ring30_icon.png`(1024×1024 RGB)만 교체하고 `python3 tools/generate_icon.py` 실행 (마스터에서 적응형 레이어·전 플랫폼 사이즈를 일괄 재생성) 또는 `dart run flutter_launcher_icons` (`pubspec.yaml`의 `flutter_launcher_icons:` 설정 사용).
 
 ---
 

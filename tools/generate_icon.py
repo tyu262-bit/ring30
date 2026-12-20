@@ -1,189 +1,244 @@
 #!/usr/bin/env python3
-"""Generate the Ring30 icon and all platform icon assets.
+"""Derive every Ring30 platform icon asset from the 1024x1024 master icon.
 
 Usage:
     python3 tools/generate_icon.py
 
-Outputs:
-    assets/icon/ring30_icon.png              1024x1024 opaque master icon
-    assets/icon/ring30_icon_foreground.png   1024x1024 transparent adaptive foreground
-    assets/icon/ring30_icon_background.png   1024x1024 gradient adaptive background
-    assets/icon/ring30_icon_monochrome.png   1024x1024 white silhouette (Android 13+ themed icons)
+The master icon (assets/icon/ring30_icon.png, 1024x1024 opaque RGB) is the single
+source of truth. The script reads it and regenerates:
+
+    assets/icon/ring30_icon_background.png   1024x1024 opaque gradient, reconstructed
+                                             from the master's own background (degree-4
+                                             polynomial fit per channel)
+    assets/icon/ring30_icon_foreground.png   1024x1024 RGBA transparent adaptive foreground:
+                                             the subject is cut out from the master and
+                                             scaled/centred inside Android's 66/108 safe zone
+    assets/icon/ring30_icon_monochrome.png   1024x1024 white silhouette (Android 13+ themed
+                                             icons), same placement as the foreground
     assets/icon/ring30_icon_preview.png      512x512 preview used in docs
-    android/.../mipmap-*/ic_launcher*.png    legacy + adaptive icon bitmaps
-    ios/.../AppIcon.appiconset/*.png         App Store icon set
-    ios/.../LaunchImage.imageset/*.png       launch images
+    web/icon.png                             512x512 site icon (favicon / landing page)
+    android/.../mipmap-*/ic_launcher*.png     legacy + adaptive layers at 5 densities
+    ios/.../AppIcon.appiconset/*.png         full App Store icon set (opaque, exact sizes)
+    ios/.../LaunchImage.imageset/*.png       rounded launch image
+
+Requires Python 3 + Pillow + numpy.
 """
 from __future__ import annotations
 
-import math
 import os
-import shutil
+from collections import deque
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SS = 4  # supersampling factor for crisp edges
-SIZE = 1024  # logical icon size in pixels
-W = SIZE * SS
-
-# Brand palette (emerald -> teal)
-C_TOP_LEFT = (24, 222, 166)      # #18DEA6
-C_BOTTOM_RIGHT = (10, 140, 147)  # #0A8C93
-C_DEEP = (8, 110, 122)           # #086E7A
-
-FONT_CANDIDATES = [
-    "/workspace/.cache/pkgcheck/shared_preferences-2.5.6/extension/devtools/build/assets/packages/devtools_app_shared/fonts/Roboto/Roboto-Black.ttf",
-    "/workspace/.cache/pkgcheck/shared_preferences-2.5.6/extension/devtools/build/assets/packages/devtools_app_shared/fonts/Roboto/Roboto-Bold.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-    "/usr/local/lib/python3.12/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans-Bold.ttf",
-]
+SIZE = 1024  # master size in px
+SAFE_RATIO = 66.0 / 108.0  # Android adaptive icon safe-zone diameter / canvas
 
 
-def find_font() -> str:
-    for path in FONT_CANDIDATES:
-        if os.path.exists(path):
-            return path
-    raise SystemExit("No bold font found for icon generation")
+def smoothstep(lo: float, hi: float, x: np.ndarray) -> np.ndarray:
+    t = np.clip((x - lo) / (hi - lo), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
 
 
-def gradient_array(size: int) -> np.ndarray:
-    """Diagonal emerald -> teal gradient with a soft radial glow, as RGBA float array."""
-    y, x = np.mgrid[0:size, 0:size].astype(np.float32) / float(size - 1)
-    # Diagonal ramp 0..1 from top-left to bottom-right
-    t = np.clip((x * 0.72 + y * 0.28), 0.0, 1.0)
-    # Smooth ease for a richer band in the middle
-    t = t * t * (3 - 2 * t) * 0.35 + t * 0.65
-    tl = np.array(C_TOP_LEFT, dtype=np.float32)
-    br = np.array(C_BOTTOM_RIGHT, dtype=np.float32)
-    rgb = tl[None, None, :] * (1 - t[..., None]) + br[None, None, :] * t[..., None]
-
-    # Subtle depth toward the bottom edge
-    v = np.clip((y - 0.55) / 0.45, 0.0, 1.0)[..., None]
-    deep = np.array(C_DEEP, dtype=np.float32)[None, None, :]
-    rgb = rgb * (1 - 0.22 * v) + deep * (0.22 * v)
-
-    # Soft white radial glow behind the emblem
-    cx = cy = 0.5
-    r = np.sqrt((x - cx) ** 2 + (y - cy) ** 2)
-    glow = np.clip(1.0 - r / 0.46, 0.0, 1.0) ** 2.2 * 0.20
-    rgb = rgb * (1 - glow[..., None]) + 255.0 * glow[..., None]
-
-    alpha = np.full((size, size, 1), 255.0, dtype=np.float32)
-    return np.concatenate([np.clip(rgb, 0, 255), alpha], axis=2).astype(np.uint8)
+def dilate(mask: np.ndarray, radius: int) -> np.ndarray:
+    img = Image.fromarray((mask.astype(np.uint8)) * 255, "L")
+    return np.array(img.filter(ImageFilter.MaxFilter(2 * radius + 1))) > 127
 
 
-def draw_emblem(base: int, scale: float = 1.0, color=(255, 255, 255)) -> Image.Image:
-    """Draw the soundwave ring + '30' emblem on a transparent RGBA layer.
-
-    base: canvas size (px). scale: 1.0 = emblem as designed for a 1024 master icon.
-    """
-    layer = Image.new("RGBA", (base, base), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-    cx = cy = base / 2.0
-    u = (base / float(SIZE)) * scale  # 1 design unit -> px
-
-    # --- Soundwave ring -----------------------------------------------------
-    bars = 48
-    ring_radius = 338.0 * u
-    bar_width = 25.0 * u
-    base_len = 20.0 * u
-    amp = 96.0 * u
-
-    for i in range(bars):
-        theta = (i / bars) * 2 * math.pi - math.pi / 2
-        # Lively, asymmetric equalizer profile made of three harmonics
-        w = (
-            0.52 * abs(math.sin(3 * theta + 0.55))
-            + 0.30 * abs(math.sin(7 * theta + 0.2))
-            + 0.18 * abs(math.sin(11 * theta + 0.9))
-        )
-        # Make the top/bottom slightly taller, like a swinging sound wave
-        w = 0.35 + 0.65 * w
-        length = base_len + amp * w
-        r_in = ring_radius - length / 2.0
-        r_out = ring_radius + length / 2.0
-        dx, dy = math.cos(theta), math.sin(theta)
-        p1 = (cx + dx * r_in, cy + dy * r_in)
-        p2 = (cx + dx * r_out, cy + dy * r_out)
-        # Round-capped radial bar
-        draw.line([p1, p2], fill=color + (238,), width=int(round(bar_width)))
-        for (px, py) in (p1, p2):
-            r = bar_width / 2.0
-            draw.ellipse([px - r, py - r, px + r, py + r], fill=color + (238,))
-
-    # --- Center "30" --------------------------------------------------------
-    font_path = find_font()
-    font_size = int(round(272 * u))
-    font = ImageFont.truetype(font_path, font_size)
-    text = "30"
-    # Measure with anchor "mm" for true visual centering
-    tx, ty = cx, cy - 10 * u
-    # Soft shadow
-    shadow = Image.new("RGBA", (base, base), (0, 0, 0, 0))
-    sdraw = ImageDraw.Draw(shadow)
-    sdraw.text((tx, ty + 10 * u), text, font=font, fill=(4, 60, 66, 120), anchor="mm")
-    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=12 * u))
-    layer = Image.alpha_composite(layer, shadow)
-    draw = ImageDraw.Draw(layer)
-    draw.text((tx, ty), text, font=font, fill=color + (255,), anchor="mm")
-
-    return layer
+def erode(mask: np.ndarray, radius: int) -> np.ndarray:
+    img = Image.fromarray((mask.astype(np.uint8)) * 255, "L")
+    return np.array(img.filter(ImageFilter.MinFilter(2 * radius + 1))) > 127
 
 
-def compose_master(base: int, emblem_scale: float = 1.0, with_bg: bool = True) -> Image.Image:
-    if with_bg:
-        bg = Image.fromarray(gradient_array(base), mode="RGBA")
-    else:
-        bg = Image.new("RGBA", (base, base), (0, 0, 0, 0))
-    emblem = draw_emblem(base, scale=emblem_scale)
-    return Image.alpha_composite(bg, emblem)
+def components(mask: np.ndarray) -> tuple[np.ndarray, list[int]]:
+    """4-connected component labels and sizes (indexed by label, sizes[0] = 0)."""
+    h, w = mask.shape
+    labels = np.zeros((h, w), np.int32)
+    sizes = [0]
+    cur = 0
+    for y0, x0 in zip(*np.where(mask)):
+        y0 = int(y0)
+        x0 = int(x0)
+        if labels[y0, x0]:
+            continue
+        cur += 1
+        labels[y0, x0] = cur
+        q = deque([(y0, x0)])
+        n = 0
+        while q:
+            y, x = q.popleft()
+            n += 1
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ny, nx = y + dy, x + dx
+                if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not labels[ny, nx]:
+                    labels[ny, nx] = cur
+                    q.append((ny, nx))
+        sizes.append(n)
+    return labels, sizes
 
 
-def save_png(img: Image.Image, path: str, *, opaque: bool = False) -> None:
+def fill_holes(mask: np.ndarray) -> np.ndarray:
+    """Return mask with every background region not reachable from the border filled."""
+    h, w = mask.shape
+    outside = np.zeros((h, w), bool)
+    q = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            if not mask[y, x] and not outside[y, x]:
+                outside[y, x] = True
+                q.append((y, x))
+    for y in range(h):
+        for x in (0, w - 1):
+            if not mask[y, x] and not outside[y, x]:
+                outside[y, x] = True
+                q.append((y, x))
+    while q:
+        y, x = q.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx = y + dy, x + dx
+            if 0 <= ny < h and 0 <= nx < w and not mask[ny, nx] and not outside[ny, nx]:
+                outside[ny, nx] = True
+                q.append((ny, nx))
+    return ~outside
+
+
+def fit_background(rgb: np.ndarray, deg: int = 4) -> np.ndarray:
+    """Smooth polynomial fit of the master's background gradient (per channel)."""
+    h, w, _ = rgb.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    xn = xx / (w - 1) * 2 - 1
+    yn = yy / (h - 1) * 2 - 1
+    cols = []
+    for i in range(deg + 1):
+        for j in range(deg + 1 - i):
+            cols.append((xn ** i) * (yn ** j))
+    a_all = np.stack(cols, axis=-1)
+    sel = np.ones((h, w), bool)
+    pred = np.zeros_like(rgb)
+    for _ in range(6):
+        a = a_all[sel]
+        for c in range(3):
+            coef, *_ = np.linalg.lstsq(a, rgb[..., c][sel], rcond=None)
+            pred[..., c] = a_all @ coef
+        res = np.abs(rgb - pred).max(axis=2)
+        sel = res < 8
+    return np.clip(pred, 0, 255)
+
+
+def save_png(img: Image.Image, path: str) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    out = img
-    if opaque and out.mode != "RGB":
-        bg = Image.new("RGB", out.size, C_BOTTOM_RIGHT)
-        bg.paste(out, mask=out.split()[-1])
-        out = bg
-    out.save(path, "PNG", optimize=True)
+    img.save(path, "PNG", optimize=True)
+
+
+def build_adaptive_layers(master: Image.Image):
+    """Cut the subject out of the master -> (background RGB, foreground RGBA, monochrome RGBA)."""
+    rgb = np.array(master.convert("RGB")).astype(np.float32)
+    h, w, _ = rgb.shape
+    assert (h, w) == (SIZE, SIZE), f"master must be {SIZE}x{SIZE}, got {w}x{h}"
+
+    # 1. Background = smooth gradient fitted to the master's background.
+    bg = fit_background(rgb)
+    mag = np.sqrt(((rgb - bg) ** 2).sum(axis=2))
+
+    # 2. Subject mask: pixels that differ from the background, minus tiny noise specks.
+    labels, sizes = components(mag > 4.5)
+    keep_ids = [i for i in range(1, len(sizes)) if sizes[i] >= 1000]
+    mask_keep = np.isin(labels, keep_ids)
+
+    # 3. Soft alpha: full opacity inside the subject, feathered where the glow fades out.
+    w_img = Image.fromarray((mask_keep.astype(np.uint8)) * 255, "L").filter(ImageFilter.GaussianBlur(4.0))
+    support_w = np.clip(np.array(w_img).astype(np.float32) / 255.0 * 2.0, 0.0, 1.0)
+    alpha = smoothstep(2.5, 6.0, mag) * support_w
+
+    # 4. Geometry: centre the subject's bounding box and fit it inside the 66/108 safe-zone circle.
+    solid = alpha > 0.5
+    ys, xs = np.where(solid)
+    x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    r_max = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)[alpha > 0.02].max()
+    safe_r = SIZE * (SAFE_RATIO / 2.0)
+    scale = min(1.0, safe_r / r_max)
+    new = int(round(SIZE * scale))
+    offx = int(round(SIZE / 2 - cx * scale))
+    offy = int(round(SIZE / 2 - cy * scale))
+
+    # RGB keeps the master pixels everywhere so resampling never bleeds black at edges.
+    rgba = np.dstack([rgb, alpha * 255.0]).astype(np.uint8)
+    fg_small = Image.fromarray(rgba, "RGBA").resize((new, new), Image.LANCZOS)
+    foreground = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    foreground.paste(fg_small, (offx, offy))
+
+    # 5. Monochrome silhouette: crisp object shapes only (no soft glow halo).
+    lum_src = rgb @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    lum_bg = bg @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    dark = lum_src < (lum_bg - 10.0)
+
+    shape = mag > 95.0
+    lab2, sz2 = components(shape)
+    shape = np.isin(lab2, [i for i in range(1, len(sz2)) if sz2[i] >= 150])
+    shape = erode(dilate(shape, 2), 2)  # close small nicks on edges
+
+    # Fill interior holes: small ones, or dark object details (sound hole, fretboard, bridge).
+    outside = ~fill_holes(shape)
+    hole_labels, hole_sizes = components(~shape & ~outside)
+    fill = np.zeros(shape.shape, bool)
+    for k in range(1, len(hole_sizes)):
+        hm = hole_labels == k
+        if hole_sizes[k] < 700 or dark[hm].mean() > 0.5:
+            fill |= hm
+    shape |= fill
+
+    # Drop the ground shadow: large dark regions outside the object silhouette.
+    sh_labels, sh_sizes = components(dark & ~shape)
+    big_shadow = np.zeros(shape.shape, bool)
+    for k in range(1, len(sh_sizes)):
+        if sh_sizes[k] > 400:
+            big_shadow |= sh_labels == k
+    silhouette = shape & ~big_shadow
+    lab3, sz3 = components(silhouette)
+    silhouette = np.isin(lab3, [i for i in range(1, len(sz3)) if sz3[i] >= 150])
+
+    sil_small = Image.fromarray((silhouette.astype(np.uint8)) * 255, "L").resize((new, new), Image.LANCZOS)
+    sil_canvas = Image.new("L", (SIZE, SIZE), 0)
+    sil_canvas.paste(sil_small, (offx, offy))
+    sil_canvas = sil_canvas.filter(ImageFilter.GaussianBlur(0.8))
+    monochrome = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 0))
+    monochrome.putalpha(sil_canvas)
+
+    background = Image.fromarray(bg.astype(np.uint8), "RGB")
+    return background, foreground, monochrome
 
 
 def main() -> None:
     assets = os.path.join(ROOT, "assets", "icon")
+    master_path = os.path.join(assets, "ring30_icon.png")
+    master = Image.open(master_path).convert("RGB")
+    assert master.size == (SIZE, SIZE), f"master must be {SIZE}x{SIZE}"
+    # Normalise the master on disk to opaque RGB (no alpha, optimised PNG).
+    save_png(master, master_path)
 
-    # --- Master assets (supersampled then downscaled) ------------------------
-    master_ss = compose_master(W, emblem_scale=1.0)
-    master = master_ss.resize((SIZE, SIZE), Image.LANCZOS)
-    save_png(master, os.path.join(assets, "ring30_icon.png"), opaque=True)
+    background, foreground, monochrome = build_adaptive_layers(master)
+    save_png(background, os.path.join(assets, "ring30_icon_background.png"))
+    save_png(foreground, os.path.join(assets, "ring30_icon_foreground.png"))
+    save_png(monochrome, os.path.join(assets, "ring30_icon_monochrome.png"))
 
-    # Adaptive foreground: motif inside Android's 66/108 safe zone (~61%)
-    fg_ss = draw_emblem(W, scale=0.765)
-    fg = fg_ss.resize((SIZE, SIZE), Image.LANCZOS)
-    save_png(fg, os.path.join(assets, "ring30_icon_foreground.png"))
-
-    bg = Image.fromarray(gradient_array(SIZE), mode="RGBA")
-    save_png(bg, os.path.join(assets, "ring30_icon_background.png"), opaque=True)
-
-    mono_ss = draw_emblem(W, scale=0.765)
-    mono = mono_ss.resize((SIZE, SIZE), Image.LANCZOS)
-    save_png(mono, os.path.join(assets, "ring30_icon_monochrome.png"))
-
+    # Preview (docs) + web icon (favicon / landing page)
     preview = master.resize((512, 512), Image.LANCZOS)
-    save_png(preview, os.path.join(assets, "ring30_icon_preview.png"), opaque=True)
+    save_png(preview, os.path.join(assets, "ring30_icon_preview.png"))
+    save_png(preview, os.path.join(ROOT, "web", "icon.png"))
 
     # --- Android mipmaps ------------------------------------------------------
     res = os.path.join(ROOT, "android", "app", "src", "main", "res")
     legacy = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
     adaptive = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
     for dpi, px in legacy.items():
-        save_png(master.resize((px, px), Image.LANCZOS), os.path.join(res, f"mipmap-{dpi}", "ic_launcher.png"), opaque=True)
+        save_png(master.resize((px, px), Image.LANCZOS), os.path.join(res, f"mipmap-{dpi}", "ic_launcher.png"))
     for dpi, px in adaptive.items():
-        save_png(fg.resize((px, px), Image.LANCZOS), os.path.join(res, f"mipmap-{dpi}", "ic_launcher_foreground.png"))
-        save_png(bg.resize((px, px), Image.LANCZOS), os.path.join(res, f"mipmap-{dpi}", "ic_launcher_background.png"), opaque=True)
-        save_png(mono.resize((px, px), Image.LANCZOS), os.path.join(res, f"mipmap-{dpi}", "ic_launcher_monochrome.png"))
+        save_png(foreground.resize((px, px), Image.LANCZOS), os.path.join(res, f"mipmap-{dpi}", "ic_launcher_foreground.png"))
+        save_png(background.resize((px, px), Image.LANCZOS), os.path.join(res, f"mipmap-{dpi}", "ic_launcher_background.png"))
+        save_png(monochrome.resize((px, px), Image.LANCZOS), os.path.join(res, f"mipmap-{dpi}", "ic_launcher_monochrome.png"))
 
     # --- iOS AppIcon set ------------------------------------------------------
     appicon_dir = os.path.join(ROOT, "ios", "Runner", "Assets.xcassets", "AppIcon.appiconset")
@@ -197,7 +252,7 @@ def main() -> None:
         "Icon-App-1024x1024@1x.png": 1024,
     }
     for name, px in ios_icons.items():
-        save_png(master.resize((px, px), Image.LANCZOS), os.path.join(appicon_dir, name), opaque=True)
+        save_png(master.resize((px, px), Image.LANCZOS), os.path.join(appicon_dir, name))
 
     # --- iOS LaunchImage ------------------------------------------------------
     launch_dir = os.path.join(ROOT, "ios", "Runner", "Assets.xcassets", "LaunchImage.imageset")
@@ -209,19 +264,20 @@ def main() -> None:
         canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         side = int(min(w, h) * 0.62)
         logo = master.resize((side, side), Image.LANCZOS)
-        # Rounded mask
         mask = Image.new("L", (side, side), 0)
         ImageDraw.Draw(mask).rounded_rectangle([0, 0, side - 1, side - 1], radius=int(side * 0.24), fill=255)
         canvas.paste(logo, ((w - side) // 2, (h - side) // 2), mask)
         save_png(canvas, os.path.join(launch_dir, name))
 
-    print("Ring30 icons generated:")
-    for p in [
+    print("Ring30 icons generated from", os.path.relpath(master_path, ROOT))
+    for p in (
         os.path.join(assets, "ring30_icon.png"),
         os.path.join(assets, "ring30_icon_foreground.png"),
         os.path.join(assets, "ring30_icon_background.png"),
         os.path.join(assets, "ring30_icon_monochrome.png"),
-    ]:
+        os.path.join(assets, "ring30_icon_preview.png"),
+        os.path.join(ROOT, "web", "icon.png"),
+    ):
         with Image.open(p) as im:
             print(" ", os.path.relpath(p, ROOT), im.size, im.mode)
 
